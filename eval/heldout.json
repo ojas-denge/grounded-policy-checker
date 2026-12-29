@@ -82,5 +82,17 @@
     "reference": "Returns are accepted within 30 days if the item is unused. Refunds are issued to the original card.",
     "answer": "Returns are accepted within 30 days if the item is unused, and refunds are issued to the original card.",
     "expected": ["supported", "supported"]
+  },
+  {
+    "id": "heldout-unresolved-restrictive-qualifier-blocks-support",
+    "reference": "Returns are accepted within 30 days. Returns are accepted within 30 days if the item is unused.",
+    "answer": "Returns are accepted within 30 days.",
+    "expected": ["needs_review"]
+  },
+  {
+    "id": "heldout-different-qualifier-does-not-resolve-exception",
+    "reference": "Returns are accepted within 30 days if the item is unused. Except for opened items, returns are not accepted.",
+    "answer": "Returns are accepted within 30 days if the item is unused.",
+    "expected": ["needs_review"]
   }
 ]

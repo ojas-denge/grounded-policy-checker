@@ -69,6 +69,14 @@ class GroundedCheckerTests(unittest.TestCase):
         self.assertEqual(out.verdict, "needs_review")
         self.assertEqual(out.evidence_sufficiency, "ambiguous")
 
+    def test_unresolved_restrictive_policy_unit_blocks_exact_support(self):
+        out = self.checker.check(
+            "Returns are accepted within 30 days. Returns are accepted within 30 days if the item is unused.",
+            "Returns are accepted within 30 days.",
+        )[0]
+        self.assertEqual(out.verdict, "needs_review")
+        self.assertEqual({e.relation for e in out.evidence}, {"supports", "inconclusive"})
+
     def test_different_upper_bounds_are_not_assumed_contradictory(self):
         out = self.checker.check(
             "Refunds are processed within 7 business days.",
@@ -131,6 +139,20 @@ class GroundedCheckerTests(unittest.TestCase):
             "Refunds are issued to the original card.",
         )[0]
         self.assertNotEqual(out.verdict, "supported")
+
+    def test_unresolved_exception_is_not_resolved_by_unrelated_qualifier(self):
+        out = self.checker.check(
+            "Returns are accepted within 30 days if the item is unused. Except for opened items, returns are not accepted.",
+            "Returns are accepted within 30 days if the item is unused.",
+        )[0]
+        self.assertEqual(out.verdict, "needs_review")
+
+    def test_irrelevant_unresolved_unit_does_not_block_support(self):
+        out = self.checker.check(
+            "Returns are accepted within 30 days. Refunds are processed within 7 business days.",
+            "Returns are accepted within 30 days.",
+        )[0]
+        self.assertEqual(out.verdict, "supported")
 
     def test_scoped_policy_without_matching_answer_scope_needs_review(self):
         out = self.checker.check(

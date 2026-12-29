@@ -306,6 +306,22 @@ def _same_scope(claim: Claim, evidence: TextUnit) -> bool:
     return claim.section == evidence.section
 
 
+def _materially_related(claim: Claim, unit: TextUnit) -> bool:
+    """Conservative guard for candidate evidence that could change this claim."""
+    claim_terms = set(claim.core_tokens)
+    evidence_terms = set(_core(_tokens(unit.text)))
+    shared = claim_terms & evidence_terms
+    if not shared:
+        return False
+    if unit.is_exception:
+        return True
+    if claim_terms <= evidence_terms or evidence_terms <= claim_terms:
+        return True
+    union = claim_terms | evidence_terms
+    similarity = len(shared) / len(union) if union else 0.0
+    return len(shared) >= 2 and similarity >= 0.5
+
+
 def _evidence(claim: Claim, unit: TextUnit, relation: str, checks: dict[str, str]) -> Evidence:
     return Evidence(unit.id, unit.text, unit.span, unit.section, relation, checks)
 
@@ -330,7 +346,8 @@ def _compare(claim: Claim, unit: TextUnit) -> tuple[str, dict[str, str], str]:
     # A visible exception or a mismatched scope cannot be ignored as a lexical detail.
     if not _same_scope(claim, unit):
         return "unclear", checks, "Relevant evidence appears under a different policy scope."
-    if unit.is_exception and not claim.qualifiers:
+    evidence_qualifiers = _qualifiers(unit.text)
+    if unit.is_exception and claim.qualifiers != evidence_qualifiers:
         checks["exception"] = "unresolved"
         return "unclear", checks, "Candidate evidence contains an exception that the claim does not resolve."
 
@@ -426,14 +443,22 @@ class GroundedChecker:
                 ev = tuple(_evidence(claim, p, "conflicts", checks) for p, checks, _ in contradictions)
                 results.append(ClaimResult(claim, "contradicted", "conflicting", ev, contradictions[0][2]))
             elif supports and not any(
-                checks.get("exception") == "unresolved" or checks.get("scope") == "uncertain"
-                for _, checks, _ in unclear
+                checks.get("exception") == "unresolved"
+                or checks.get("scope") == "uncertain"
+                or _materially_related(claim, unit)
+                for unit, checks, _ in unclear
             ):
                 ev = tuple(_evidence(claim, p, "supports", checks) for p, checks, _ in supports)
                 results.append(ClaimResult(claim, "supported", "sufficient", ev, supports[0][2]))
             elif unclear:
-                ev = tuple(_evidence(claim, p, "inconclusive", checks) for p, checks, _ in unclear)
-                results.append(ClaimResult(claim, "needs_review", "ambiguous", ev, unclear[0][2]))
+                supporting_evidence = tuple(_evidence(claim, p, "supports", checks) for p, checks, _ in supports)
+                unresolved_evidence = tuple(_evidence(claim, p, "inconclusive", checks) for p, checks, _ in unclear)
+                reason = (
+                    "A candidate passage matches, but other materially relevant evidence remains unresolved."
+                    if supports
+                    else unclear[0][2]
+                )
+                results.append(ClaimResult(claim, "needs_review", "ambiguous", supporting_evidence + unresolved_evidence, reason))
             else:
                 results.append(ClaimResult(claim, "not_established", "insufficient", (), "No candidate evidence unit was found; the document does not establish this claim."))
         return results
