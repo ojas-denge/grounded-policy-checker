@@ -1,0 +1,86 @@
+[
+  {
+    "id": "heldout-explicit-negation-conflict",
+    "reference": "Opened items are not eligible for return.",
+    "answer": "Opened items are eligible for return.",
+    "expected": ["contradicted"]
+  },
+  {
+    "id": "heldout-distinct-duration-bound",
+    "reference": "Refunds are processed within 7 business days.",
+    "answer": "Refunds are processed within 5 business days.",
+    "expected": ["needs_review"]
+  },
+  {
+    "id": "heldout-disjoint-duration-constraints",
+    "reference": "Refunds are processed at least 7 days after request.",
+    "answer": "Refunds are processed within 5 days after request.",
+    "expected": ["contradicted"]
+  },
+  {
+    "id": "heldout-omitted-condition",
+    "reference": "Returns are accepted within 30 days if the item is unused.",
+    "answer": "Returns are accepted within 30 days.",
+    "expected": ["needs_review"]
+  },
+  {
+    "id": "heldout-scoped-policy",
+    "reference": "# International orders\nReturns are accepted within 30 days.",
+    "answer": "Returns are accepted within 30 days.",
+    "expected": ["needs_review"]
+  },
+  {
+    "id": "heldout-explicit-refund-destination",
+    "reference": "Refunds are issued to the card originally charged.",
+    "answer": "Refunds are issued to the card originally charged.",
+    "expected": ["supported"]
+  },
+  {
+    "id": "heldout-matching-nested-scope",
+    "reference": "# Orders\n## International\nReturns are accepted within 30 days.",
+    "answer": "# Orders\n## International\nReturns are accepted within 30 days.",
+    "expected": ["supported"]
+  },
+  {
+    "id": "heldout-modality-change",
+    "reference": "Customers may cancel an order before shipment.",
+    "answer": "Customers must cancel an order before shipment.",
+    "expected": ["needs_review"]
+  },
+  {
+    "id": "heldout-time-anchor-change",
+    "reference": "Returns are accepted within 30 days of purchase.",
+    "answer": "Returns are accepted within 30 days of delivery.",
+    "expected": ["needs_review"]
+  },
+  {
+    "id": "heldout-related-but-different-relation",
+    "reference": "Refund approval is required before payment is processed.",
+    "answer": "Refund approval means payment has been processed.",
+    "expected": ["needs_review"]
+  },
+  {
+    "id": "heldout-unrelated-fact",
+    "reference": "Claims must be submitted within 14 calendar days.",
+    "answer": "The office closes at five in the afternoon.",
+    "expected": ["not_established"]
+  },
+  {
+    "id": "heldout-exception-near-general-rule",
+    "reference": "Refunds are issued to the original card. Gift cards are excluded from refunds.",
+    "answer": "Refunds are issued to the original card.",
+    "expected": ["needs_review"]
+  },
+  {
+    "id": "heldout-two-claims-one-unsupported",
+    "reference": "Applications are reviewed within 10 business days.",
+    "answer": "Applications are reviewed within 10 business days, and applicants receive free priority processing.",
+    "expected": ["supported", "not_established"]
+  },
+  {
+    "id": "heldout-condition-kept-with-its-claim",
+    "reference": "Returns are accepted within 30 days if the item is unused. Refunds are issued to the original card.",
+    "answer": "Returns are accepted within 30 days if the item is unused, and refunds are issued to the original card.",
+    "expected": ["supported", "supported"]
+  }
+]
