@@ -48,3 +48,19 @@ An optional `SemanticAdapter` interface can attach experimental NLI diagnostics 
 ## One thing I would change
 
 I would add a labeled paraphrase suite and evaluate a local NLI adapter against it. I would only let it increase automatic support coverage if held-out tests show that false-supported results stay acceptably low.
+
+## Future scope
+
+This version is intentionally a small, deterministic baseline. It demonstrates evidence-linked, claim-level verdicts and conservative review routing; it does not solve general semantic policy verification.
+
+Known gaps and a practical next step for each:
+
+- **Paraphrases:** support currently requires a narrow surface match, so valid rewordings often go to review. Add a local NLI adapter as an optional experiment, using retrieved policy passages as premises and answer claims as hypotheses. Keep the current rule checks as guards.
+- **Compound claims:** a small set of comma-linked independent clauses can be separated. Other coordination patterns are kept intact and sent to review because splitting them can detach conditions or change meaning. Expand parsing only alongside tests for shared subjects, qualifiers, and exceptions.
+- **Exceptions and scope:** the checker recognizes some exception cues and Markdown heading scopes, then abstains when applicability is uncertain. It does not resolve complex precedence, implied customer context, or rules spread across distant sections. A next version should model policy scope and exception links explicitly and add cross-section cases.
+- **Evidence retrieval:** retrieval is lexical, so a relevant passage with very different wording may not be considered. Semantic retrieval can improve candidate recall, but retrieval similarity must not count as support; NLI or a stricter verifier must assess the candidate separately.
+- **Language and constraint coverage:** quantity, modality, negation, and qualifier parsing is small and English-specific. Broader coverage needs a labeled set for units, dates, bounds, relations, and scope before adding rules.
+
+We left NLI out of this submission because the brief is time-boxed to about 60 minutes. A local model brings additional dependencies, a model download, more setup, and a threshold/evaluation problem. Adding it without time to test false supports would make the demo look broader without making its claims more defensible.
+
+A sensible follow-up is to build a varied paraphrase and hard-negative set, keep development and held-out cases separate by policy source, then compare an opt-in local NLI adapter with the deterministic baseline. Report false-supported rate and decisive coverage together. Let the adapter increase automatic `supported` verdicts only if held-out results preserve the chosen false-support limit; otherwise leave those cases in `needs_review`. This can improve paraphrase coverage, but it cannot eliminate semantic mistakes or replace evaluation on representative policies.
