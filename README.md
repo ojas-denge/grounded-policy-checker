@@ -9,7 +9,7 @@ Requires Python 3.10 or newer. The checker uses only the Python standard library
 Clone the repository, enter its directory, then run the commands below. On Windows, use PowerShell; on macOS or Linux, replace the example input paths with `examples/supported/reference.txt` and `examples/supported/answer.txt`.
 
 ```powershell
-git clone <public-repository-url>
+git clone https://github.com/ojas-denge/grounded-policy-checker.git
 cd grounded-policy-checker
 python grounded.py --reference examples\supported\reference.txt --answer examples\supported\answer.txt
 python -m unittest -v
